@@ -73,6 +73,24 @@ h2{font-size:19px;font-weight:600}
 .mut,#sub{font-size:15px}
 .hw{padding:12px 14px}.hwm{font-size:20px;font-weight:600}.hwo{color:#ff8a9b;font-size:16px;margin-top:2px}
 .row.od{box-shadow:inset 3px 0 0 #ff6b81;padding-left:8px}.row.td{box-shadow:inset 3px 0 0 #ffc15e;padding-left:8px}.row.tm{box-shadow:inset 3px 0 0 #8b7cff;padding-left:8px}
+.wrap{padding-bottom:110px}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.bar button{flex:1;max-width:240px;padding:12px;font:inherit;color:var(--text);border-radius:20px;border:1px solid rgba(255,255,255,.15);background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.05));backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 30px rgba(0,0,0,.45)}
+.bar button.on{background:linear-gradient(145deg,rgba(139,124,255,.5),rgba(139,124,255,.2));border-color:rgba(190,180,255,.55);font-weight:600}
+.ser{display:flex;align-items:center;gap:12px;padding:12px 14px}.sn{font-size:20px;font-weight:600;flex:1}.ss{text-align:right}.ss b{font-size:28px}
+.bars{display:flex;gap:6px;align-items:flex-end;height:96px;margin-top:10px}
+.bc{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.bf{width:100%;background:linear-gradient(180deg,#a99dff,#5b6cff);border-radius:6px;min-height:3px}.bc span{font-size:13px;color:var(--muted)}
+body[data-th="mono"]{--bg:#000;--card:rgba(255,255,255,.07);--text:#f4f4f4;--muted:#9c9c9c;--line:rgba(255,255,255,.16);--acc:#fff;--accbg:rgba(255,255,255,.16);--ok:#e6e6e6;background:#000}
+body[data-th="mono"]::before{background:radial-gradient(38% 32% at 20% 18%,rgba(255,255,255,.14),transparent 70%),radial-gradient(34% 30% at 85% 30%,rgba(255,255,255,.09),transparent 70%),radial-gradient(42% 36% at 65% 85%,rgba(255,255,255,.12),transparent 70%),radial-gradient(26% 22% at 15% 80%,rgba(255,255,255,.07),transparent 70%)}
+body[data-th="mono"]::after{content:"";position:fixed;z-index:-1;width:70vmin;height:70vmin;right:-18vmin;top:12vh;border-radius:50%;border:5vmin solid rgba(255,255,255,.07);filter:blur(14px);pointer-events:none}
+body[data-th="mono"] .now{background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.07))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 12px 40px rgba(255,255,255,.08)}
+body[data-th="mono"] .tabs button.on,body[data-th="mono"] .bar button.on{background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.12));border-color:rgba(255,255,255,.5)}
+body[data-th="mono"] .add button:not(.alt),body[data-th="mono"] .btn{background:linear-gradient(135deg,#fff,#b8b8b8);color:#000;box-shadow:0 6px 20px rgba(255,255,255,.18),inset 0 1px 0 #fff}
+body[data-th="mono"] .row.cur{box-shadow:0 0 22px rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.35)}
+body[data-th="mono"] .row.td{box-shadow:inset 3px 0 0 #fff}body[data-th="mono"] .row.tm{box-shadow:inset 3px 0 0 #8c8c8c}
+body[data-th="mono"] .bf{background:linear-gradient(180deg,#fff,#8a8a8a)}
+@media (prefers-reduced-motion:reduce){body[data-th="mono"]::after{filter:blur(14px)}}
 </style>
 </head>
 <body>
@@ -82,6 +100,7 @@ h2{font-size:19px;font-weight:600}
 <nav class="tabs" id="tabs"><button data-t="today">Сегодня</button><button data-t="week">Неделя</button><button data-t="hw">Дз</button><button data-t="edit">Править</button></nav>
 <main id="view"></main>
 </div>
+<nav class="bar" id="bar"><button data-m="plan">План</button><button data-m="ser">Серии</button></nav>
 <script>
 (function(){
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
@@ -115,6 +134,32 @@ const cls=x=>!x.done&&x.d?(x.d<addD(0)?" od":x.d===addD(0)?" td":x.d===addD(1)?"
 function hwCard(){const t=ld("tasks",[]),od=t.filter(x=>!x.done&&x.d&&x.d<addD(0)).length,L=["сегодня","завтра","послезавтра"];let m="На ближайшие 3 дня всё сделано";for(let o=0;o<3;o++){const dy=t.filter(x=>x.d===addD(o)),lf=dy.filter(x=>!x.done).length;if(lf>0){m="На "+L[o]+" осталось "+lf+" из "+dy.length;break}}return '<div class="card hw"><div class="hwm">'+m+'</div>'+(od?'<div class="hwo">Просрочено: '+od+'</div>':"")+"</div>"}
 function tgt(){if(ld("em","all")==="date"){const k=ld("ed2",addD(0));return {arr:ov[k]||clone(sch[dayOf(k)]),k:k,date:true}}return {arr:sch[ld("ed",1)],date:false}}
 function commit(t){if(t.date){ov[t.k]=t.arr;sv("ov",ov)}else sv("sch",sch)}
+const WD=["","Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+const skey=t=>t.split(/[:,(]/)[0].trim();
+function hist(){const o=[],n=new Date();for(let i=0;i<90;i++){const d=new Date(n);d.setDate(n.getDate()-i);const k=dkey(d),b=blocks(d.getDay()||7,d,k);let dk=ld("dk"+k,null);if(!dk){dk=ld("done"+k,[]).map(j=>b[j]?skey(b[j][1]):null).filter(Boolean)}o.push({k:k,s:b.map(x=>skey(x[1])),d:dk})}return o}
+function allKeys(){const r=[];[1,2,3,4,5,6,7].forEach(d=>sch[d].forEach(b=>{const k=skey(b[1]);if(k&&!r.includes(k))r.push(k)}));return r}
+function sstat(key,h,first){const L=h.filter(x=>x.s.includes(key)&&(!first||x.k>=first));let cur=0;for(let i=0;i<L.length;i++){if(L[i].d.includes(key))cur++;else if(L[i].k===addD(0))continue;else break}
+ let best=0,run=0;for(let i=L.length-1;i>=0;i--){if(L[i].d.includes(key)){run++;if(run>best)best=run}else run=0}
+ const w=L.filter(x=>x.k>=addD(-6)&&(x.k!==addD(0)||x.d.includes(key)));return {cur:cur,best:best,sc:w.length,dn:w.filter(x=>x.d.includes(key)).length}}
+function renderSer(){
+ const h=hist(),hid=ld("hid",[]);let first=ld("first",null);
+ if(!first){for(let i=h.length-1;i>=0;i--){if(h[i].d.length){first=h[i].k;break}}if(first)sv("first",first)}
+ let tot=0,dn=0,bars="";
+ for(let i=6;i>=0;i--){const x=h[i],lb='<span>'+WD[dayOf(x.k)]+'</span>';
+  if(first&&x.k<first){bars+='<div class="bc"><div class="bf" style="height:0"></div>'+lb+'</div>';continue}
+  const sc=x.s.filter(k=>!hid.includes(k)),dd=sc.filter(k=>x.d.includes(k)),pc=sc.length?Math.round(dd.length*100/sc.length):0;
+  if(!(i===0&&!dd.length)){tot+=sc.length;dn+=dd.length}
+  bars+='<div class="bc"><div class="bf" style="height:'+pc+'%"></div>'+lb+'</div>'}
+ const tk=ld("tasks",[]),cl=tk.filter(x=>x.dd&&x.dd>=addD(-6)),it=cl.filter(x=>!x.d||x.dd<=x.d).length;
+ let o='<h2>Неделя</h2><div class="card hw"><div class="hwm">'+(tot?Math.round(dn*100/tot):0)+'% выполнено</div><div class="mut">'+dn+' из '+tot+' пунктов за 7 дней</div><div class="bars">'+bars+'</div></div>';
+ o+='<div class="card hw"><div class="hwm">Дз закрыто: '+cl.length+'</div><div class="mut">за 7 дней, из них в срок: '+it+'</div></div>';
+ if(!first)o+='<div class="mut">Отмечай пункты галочкой во вкладке «Сегодня», и здесь появятся серии.</div>';
+ const ks=allKeys();o+='<h2>Серии</h2>';
+ ks.filter(k=>!hid.includes(k)).forEach(k=>{const t=sstat(k,h,first);o+='<div class="card ser"><div class="sn">'+esc(k)+'</div><div class="ss"><b>'+t.cur+'</b> подряд<br><span class="mut">рекорд '+t.best+' · за 7 дней '+t.dn+' из '+t.sc+'</span></div><button class="del" data-act="shide" data-k="'+esc(k)+'">×</button></div>'});
+ const hh=hid.filter(k=>ks.includes(k));
+ if(hh.length)o+='<h2>Убранные</h2><div class="chips">'+hh.map(k=>"<span>"+esc(k)+' <button class="del" data-act="sshow" data-k="'+esc(k)+'">+</button></span>').join("")+"</div>";
+ return o;
+}
 function renderNow(){
  const n=new Date(),dn=n.getDay()||7,b=blocks(dn,n),nm=n.getHours()*60+n.getMinutes();
  if(!b.length){document.getElementById("now").innerHTML='<div class="k">Сегодня</div><div class="big">Пунктов нет</div><div class="m">Добавь их во вкладке «Править»</div>';return}
@@ -165,40 +210,43 @@ function renderEdit(){
  ["А","Б"].forEach(w=>{h+='<div class="er"><div class="x" style="width:70px;align-self:center">Неделя '+w+'</div><input class="g" value="'+esc(sj[w][0])+'" data-sj="'+w+'0"><input class="g" value="'+esc(sj[w][1])+'" data-sj="'+w+'1"></div>'});
  h+='</div><h2>Предметы для дз</h2><div class="chips">'+hs.map((s,i)=>"<span>"+esc(s)+' <button class="del" data-act="hrm" data-i="'+i+'">×</button></span>').join("")+'</div><div class="er"><input class="g" id="hn" placeholder="Новый предмет"><button class="chip" data-act="hadd">Добавить</button></div>';
  h+='<h2>Дневник</h2><div class="er"><input class="g" id="dl" value="'+esc(dl)+'"></div>';
- h+='<h2>Резервная копия</h2><div class="add"><textarea id="bk" rows="3" placeholder="Здесь появится копия данных">'+esc(bk)+'</textarea><button class="alt" data-act="exp">Показать и скопировать данные</button><button class="alt" data-act="imp">Загрузить данные из поля</button></div>';
+ h+='<h2>Тема</h2><div class="add"><select id="th"><option value="violet"'+(ld("th","violet")==="violet"?" selected":"")+'>Фиолетовая</option><option value="mono"'+(ld("th","violet")==="mono"?" selected":"")+'>Чёрно-белая</option></select></div><h2>Резервная копия</h2><div class="add"><textarea id="bk" rows="3" placeholder="Здесь появится копия данных">'+esc(bk)+'</textarea><button class="alt" data-act="exp">Показать и скопировать данные</button><button class="alt" data-act="imp">Загрузить данные из поля</button></div>';
  return h;
 }
 function render(){
- const n=new Date();
+ const n=new Date();document.body.dataset.th=ld("th","violet");const sm=ld("mode","plan")==="ser";document.getElementById("now").style.display=sm?"none":"";document.getElementById("tabs").style.display=sm?"none":"";document.querySelectorAll("#bar button").forEach(b=>b.classList.toggle("on",b.dataset.m===(sm?"ser":"plan")));
  document.getElementById("sub").textContent=DN[n.getDay()||7]+", "+n.getDate()+"."+pad(n.getMonth()+1);
  document.getElementById("wk").textContent="Неделя "+wt(n)+": "+sj[wt(n)].join(", ").toLowerCase();
  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
  renderNow();
- document.getElementById("view").innerHTML=tab==="today"?renderToday():tab==="week"?renderWeek():tab==="hw"?renderHw():renderEdit();
+ document.getElementById("view").innerHTML=sm?renderSer():tab==="today"?renderToday():tab==="week"?renderWeek():tab==="hw"?renderHw():renderEdit();
 }
 const addTask=(text,s,d)=>{const t=ld("tasks",[]);t.push({id:Date.now()+Math.random(),t:text,s:s,d:d,done:0});sv("tasks",t)};
 document.addEventListener("click",e=>{
- const el=e.target.closest("[data-act],[data-t],#wk");if(!el)return;
+ const el=e.target.closest("[data-act],[data-t],[data-m],#wk");if(!el)return;
  if(el.id==="wk"){sv("swap",!ld("swap",false));render();return}
+ if(el.dataset.m){sv("mode",el.dataset.m);window.scrollTo(0,0);render();return}
  if(el.dataset.t){tab=el.dataset.t;sv("tab",tab);rs=false;render();return}
  const a=el.dataset.act,d=ld("ed",1),i=+el.dataset.i;
- if(a==="chk"){const k="done"+dkey(new Date()),l=ld(k,[]),p=l.indexOf(i);if(p<0)l.push(i);else l.splice(p,1);sv(k,l);render()}
+ if(a==="chk"){const n=new Date(),b=blocks(n.getDay()||7,n),k="done"+dkey(n),l=ld(k,[]),p=l.indexOf(i),kn="dk"+dkey(n);let dk=ld(kn,null);if(!dk)dk=l.map(j=>b[j]?skey(b[j][1]):null).filter(Boolean);const nm=b[i]?skey(b[i][1]):null;if(p<0){l.push(i);if(nm&&!dk.includes(nm))dk.push(nm)}else{l.splice(p,1);dk=dk.filter(x=>x!==nm)}sv(k,l);sv(kn,dk);if(!ld("first",null))sv("first",dkey(n));render()}
  if(a==="add"){const v=document.getElementById("tt").value.trim();if(!v)return;addTask(v,document.getElementById("ts").value,document.getElementById("td").value);render()}
  if(a==="paste"){const s=document.getElementById("ts").value,dt=document.getElementById("td").value;document.getElementById("pt").value.split("\n").map(x=>x.trim()).filter(Boolean).forEach(x=>addTask(x,s,dt));render()}
- if(a==="tk"){const t=ld("tasks",[]);t.forEach(x=>{if(x.id==+el.dataset.id)x.done=x.done?0:1});sv("tasks",t);render()}
+ if(a==="tk"){const t=ld("tasks",[]);t.forEach(x=>{if(x.id==+el.dataset.id){x.done=x.done?0:1;x.dd=x.done?addD(0):""}});sv("tasks",t);render()}
  if(a==="rm"){sv("tasks",ld("tasks",[]).filter(x=>x.id!=+el.dataset.id));render()}
  if(a==="del"){const t=tgt();t.arr.splice(i,1);commit(t);render()}
  if(a==="rmov"){delete ov[ld("ed2",addD(0))];sv("ov",ov);render()}
+ if(a==="shide"){const q=ld("hid",[]);if(!q.includes(el.dataset.k))q.push(el.dataset.k);sv("hid",q);render()}
+ if(a==="sshow"){sv("hid",ld("hid",[]).filter(x=>x!==el.dataset.k));render()}
  if(a==="addb"){const t=tgt();t.arr.push(["12:00","Новый пункт",""]);t.arr.sort((x,y)=>x[0].localeCompare(y[0]));commit(t);render()}
  if(a==="reset"){if(!rs){rs=true}else{sch=clone(DEF);sv("sch",sch);rs=false}render()}
  if(a==="hrm"){hs.splice(i,1);sv("hs",hs);render()}
  if(a==="hadd"){const v=document.getElementById("hn").value.trim();if(v&&!hs.includes(v)){hs.push(v);sv("hs",hs)}render()}
- if(a==="exp"){bk=JSON.stringify({ov:ov,sch:sch,hs:hs,sj:sj,dl:dl,tasks:ld("tasks",[])});render();try{navigator.clipboard.writeText(bk)}catch(x){}}
- if(a==="imp"){try{const o=JSON.parse(document.getElementById("bk").value);if(o.sch){sch=o.sch;sv("sch",sch)}if(o.hs){hs=o.hs;sv("hs",hs)}if(o.sj){sj=o.sj;sv("sj",sj)}if(o.dl){dl=o.dl;sv("dl",dl)}if(o.tasks)sv("tasks",o.tasks);if(o.ov){ov=o.ov;sv("ov",ov)}bk="";render()}catch(x){document.getElementById("bk").value="Не удалось прочитать данные. Вставь копию целиком."}}
+ if(a==="exp"){bk=JSON.stringify({hid:ld("hid",[]),th:ld("th","violet"),ov:ov,sch:sch,hs:hs,sj:sj,dl:dl,tasks:ld("tasks",[])});render();try{navigator.clipboard.writeText(bk)}catch(x){}}
+ if(a==="imp"){try{const o=JSON.parse(document.getElementById("bk").value);if(o.sch){sch=o.sch;sv("sch",sch)}if(o.hs){hs=o.hs;sv("hs",hs)}if(o.sj){sj=o.sj;sv("sj",sj)}if(o.dl){dl=o.dl;sv("dl",dl)}if(o.tasks)sv("tasks",o.tasks);if(o.ov){ov=o.ov;sv("ov",ov)}if(o.hid)sv("hid",o.hid);if(o.th)sv("th",o.th);bk="";render()}catch(x){document.getElementById("bk").value="Не удалось прочитать данные. Вставь копию целиком."}}
 });
 document.addEventListener("change",e=>{
  const el=e.target;
- if(el.id==="em"){sv("em",el.value);render();return}if(el.id==="ed2"){sv("ed2",el.value||addD(0));render();return}
+ if(el.id==="em"){sv("em",el.value);render();return}if(el.id==="th"){sv("th",el.value);render();return}if(el.id==="ed2"){sv("ed2",el.value||addD(0));render();return}
  if(el.dataset.act==="day"){sv("ed",+el.value);render();return}
  if(el.dataset.f!==undefined){const t=tgt(),i=+el.dataset.i,f=+el.dataset.f;if(f===0&&!el.value){render();return}t.arr[i][f]=el.value;if(f===0)t.arr.sort((x,y)=>x[0].localeCompare(y[0]));commit(t);if(f!==1)render();else renderNow();return}
  if(el.dataset.sj){sj[el.dataset.sj[0]][+el.dataset.sj[1]]=el.value.trim()||"—";sv("sj",sj);render();return}
