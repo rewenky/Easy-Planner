@@ -71,6 +71,8 @@ h2{font-size:19px;font-weight:600}
 .row .t{font-size:17px;font-weight:500;width:104px}
 .tabs button{font-size:18px}
 .mut,#sub{font-size:15px}
+.hw{padding:12px 14px}.hwm{font-size:20px;font-weight:600}.hwo{color:#ff8a9b;font-size:16px;margin-top:2px}
+.row.od{box-shadow:inset 3px 0 0 #ff6b81;padding-left:8px}.row.td{box-shadow:inset 3px 0 0 #ffc15e;padding-left:8px}.row.tm{box-shadow:inset 3px 0 0 #8b7cff;padding-left:8px}
 </style>
 </head>
 <body>
@@ -88,24 +90,31 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const pad=n=>String(n).padStart(2,"0");
 const mins=t=>{const p=t.split(":");return +p[0]*60+ +p[1]};
 const DN=["","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"];
-const M=["07:15","Подъём, голова, завтрак"];
-const mon=[M,["08:00","Выход на пары"],["08:20","Пары","15:00"],["15:20","Дома, обед"],["15:50","Дз","17:00"],["17:25","Тренировка","21:30"],["21:30","Ужин и душ"],["22:15","Сумка на завтра"],["22:45","Отбой"]];
-const tue=[M,["08:10","Выход на пары"],["08:30","Пары","15:25"],["15:50","Дома, обед"],["16:30","Дз, основной блок","19:30"],["19:45","Ужин"],["20:15","Душ"],["21:00","Английский","22:00"],["22:00","Чай"],["22:45","Отбой"]];
-const wed=[["07:15","Подъём, голова, ещё +10 мин"],["08:10","Выход на пары"],["08:30","Пары","14:35"],["14:55","Дома, обед"],["15:30","Дз","17:00"],["17:25","Тренировка","21:30"],["21:30","Ужин и душ"],["22:15","Сумка на завтра"],["22:45","Отбой"]];
-const thu=[M,["08:00","Выход на пары"],["08:20","Пары","15:00"],["15:20","Дома, обед"],["16:00","Дз, основной блок","19:30"],["19:45","Ужин"],["20:15","Душ и бритьё"],["21:00","Английский","22:00"],["22:00","Чай"],["22:45","Отбой"]];
+const M=[["07:15","Подъём"],["07:20","Голова"],["07:35","Завтрак"]];
+const mon=[...M,["08:00","Выход на пары"],["08:20","Пары","15:00"],["15:20","Дома, обед"],["15:50","Дз","17:00"],["17:25","Тренировка","21:30"],["21:30","Ужин"],["21:50","Душ"],["22:15","Сумка на завтра"],["22:45","Отбой"]];
+const tue=[...M,["08:10","Выход на пары"],["08:30","Пары","15:25"],["15:50","Дома, обед"],["16:30","Дз, основной блок","19:30"],["19:45","Ужин"],["20:15","Душ"],["21:00","Английский","22:00"],["22:00","Чай"],["22:45","Отбой"]];
+const wed=[["07:15","Подъём"],["07:20","Голова, ещё +10 мин"],["07:40","Завтрак"],["08:10","Выход на пары"],["08:30","Пары","14:35"],["14:55","Дома, обед"],["15:30","Дз","17:00"],["17:25","Тренировка","21:30"],["21:30","Ужин"],["21:50","Душ"],["22:15","Сумка на завтра"],["22:45","Отбой"]];
+const thu=[...M,["08:00","Выход на пары"],["08:20","Пары","15:00"],["15:20","Дома, обед"],["16:00","Дз, основной блок","19:30"],["19:45","Ужин"],["20:15","Душ"],["20:30","Бритьё"],["21:00","Английский","22:00"],["22:00","Чай"],["22:45","Отбой"]];
 const sat=[["08:30","Подъём"],["10:00","Зачёты: {1}","11:00"],["13:00","Тренировка","15:00"],["15:00","Дорога в деревню"]];
-const sun=[["10:30","Зачёты: {2} (деревня)","11:30"],["17:00","Дома"],["17:30","Дз на всю неделю","21:00"],["21:30","Душ и бритьё"],["22:45","Отбой"]];
+const sun=[["10:30","Зачёты: {2} (деревня)","11:30"],["17:00","Дома"],["17:30","Дз на всю неделю","21:00"],["21:30","Душ"],["21:45","Бритьё"],["22:45","Отбой"]];
 const DEF={1:mon,2:tue,3:wed,4:thu,5:wed,6:sat,7:sun};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const DHS=["Русский","Информатика","Математика","География","Английский","Другое"];
 const DSJ={"А":["Русский","Информатика"],"Б":["Математика","География"]};
-let sch=ld("sch",null)||clone(DEF),hs=ld("hs",DHS),sj=ld("sj",clone(DSJ)),dl=ld("dl","https://dnevnik.ru"),tab=ld("tab","today"),rs=false,bk="";
+let sch=ld("sch",null)||clone(DEF),ov=ld("ov",{}),hs=ld("hs",DHS),sj=ld("sj",clone(DSJ)),dl=ld("dl","https://dnevnik.ru"),tab=ld("tab","today"),rs=false,bk="";
 const url=u=>{u=String(u).trim();return /^https?:\/\//i.test(u)?u:"https://"+u};
 function wt(d){const m=new Date(d);m.setHours(0,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7));const i=Math.round((m-new Date(2026,11,7))/6048e5);let a=(((i%2)+2)%2)===0;if(ld("swap",false))a=!a;return a?"А":"Б"}
-function blocks(dn,d){const s=sj[wt(d)];return sch[dn].map(b=>[b[0],b[1].replace("{1}",s[0]).replace("{2}",s[1]),b[2]])}
+function blocks(dn,d,k){const s=sj[wt(d)];return (ov[k||dkey(d)]||sch[dn]).map(b=>[b[0],b[1].replace("{1}",s[0]).replace("{2}",s[1]),b[2]])}
 const dkey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const rng=b=>b[2]?b[0]+"–"+b[2]:b[0];
 
+const addD=n=>{const d=new Date();d.setDate(d.getDate()+n);return dkey(d)};
+const dayOf=k=>new Date(k+"T00:00:00").getDay()||7;
+const wk=(d,n)=>{const b=new Date(n);b.setDate(n.getDate()-((n.getDay()+6)%7)+d-1);return dkey(b)};
+const cls=x=>!x.done&&x.d?(x.d<addD(0)?" od":x.d===addD(0)?" td":x.d===addD(1)?" tm":""):"";
+function hwCard(){const t=ld("tasks",[]),od=t.filter(x=>!x.done&&x.d&&x.d<addD(0)).length,L=["сегодня","завтра","послезавтра"];let m="На ближайшие 3 дня всё сделано";for(let o=0;o<3;o++){const dy=t.filter(x=>x.d===addD(o)),lf=dy.filter(x=>!x.done).length;if(lf>0){m="На "+L[o]+" осталось "+lf+" из "+dy.length;break}}return '<div class="card hw"><div class="hwm">'+m+'</div>'+(od?'<div class="hwo">Просрочено: '+od+'</div>':"")+"</div>"}
+function tgt(){if(ld("em","all")==="date"){const k=ld("ed2",addD(0));return {arr:ov[k]||clone(sch[dayOf(k)]),k:k,date:true}}return {arr:sch[ld("ed",1)],date:false}}
+function commit(t){if(t.date){ov[t.k]=t.arr;sv("ov",ov)}else sv("sch",sch)}
 function renderNow(){
  const n=new Date(),dn=n.getDay()||7,b=blocks(dn,n),nm=n.getHours()*60+n.getMinutes();
  if(!b.length){document.getElementById("now").innerHTML='<div class="k">Сегодня</div><div class="big">Пунктов нет</div><div class="m">Добавь их во вкладке «Править»</div>';return}
@@ -124,7 +133,7 @@ function renderNow(){
 function renderToday(){
  const n=new Date(),dn=n.getDay()||7,b=blocks(dn,n),nm=n.getHours()*60+n.getMinutes(),k="done"+dkey(n),dd=ld(k,[]);
  let ci=-1;b.forEach((x,i)=>{if(mins(x[0])<=nm)ci=i});
- let h='<h2>'+DN[dn]+'</h2><div class="card">';
+ let h=hwCard()+'<h2>'+DN[dn]+'</h2><div class="card">';
  b.forEach((x,i)=>{h+='<div class="row'+(i===ci?" cur":"")+(dd.includes(i)?" dn":"")+'"><div class="t">'+rng(x)+'</div><div class="x">'+esc(x[1])+'</div><input type="checkbox" data-act="chk" data-i="'+i+'"'+(dd.includes(i)?" checked":"")+'></div>'});
  return h+"</div>";
 }
@@ -132,7 +141,7 @@ function renderWeek(){
  const n=new Date(),today=n.getDay()||7;let h="";
  for(let d=1;d<=7;d++){
   h+='<h2>'+DN[d]+(d===today?" · сегодня":"")+'</h2><div class="card">';
-  blocks(d,n).forEach(x=>{h+='<div class="row"><div class="t">'+rng(x)+'</div><div class="x">'+esc(x[1])+'</div></div>'});
+  blocks(d,n,wk(d,n)).forEach(x=>{h+='<div class="row"><div class="t">'+rng(x)+'</div><div class="x">'+esc(x[1])+'</div></div>'});
   h+="</div>";
  }
  return h;
@@ -141,16 +150,16 @@ const opts=()=>hs.map(s=>"<option>"+esc(s)+"</option>").join("");
 function renderHw(){
  const t=ld("tasks",[]);
  t.sort((a,b)=>(a.done-b.done)||String(a.d||"9").localeCompare(String(b.d||"9")));
- let h='<a class="btn" href="'+esc(url(dl))+'" target="_blank" rel="noopener noreferrer">Открыть дневник</a>';
+ let h=hwCard()+'<a class="btn" href="'+esc(url(dl))+'" target="_blank" rel="noopener noreferrer">Открыть дневник</a>';
  h+='<div class="add"><input id="tt" placeholder="Одна задача"><textarea id="pt" rows="3" placeholder="Или вставь дз из дневника: каждая строка станет задачей"></textarea><select id="ts">'+opts()+'</select><input id="td" type="date"><button data-act="add">Добавить задачу</button><button class="alt" data-act="paste">Разобрать вставленное</button></div>';
  if(!t.length)h+='<div class="mut">Пока пусто. Добавь первое дз.</div>';
- else{h+='<div class="card">';t.forEach(x=>{h+='<div class="row'+(x.done?" dn":"")+'"><input type="checkbox" data-act="tk" data-id="'+x.id+'"'+(x.done?" checked":"")+'><div class="x">'+esc(x.t)+'<div class="mut">'+esc(x.s)+(x.d?" · до "+esc(x.d):"")+'</div></div><button class="del" data-act="rm" data-id="'+x.id+'">×</button></div>'});h+="</div>"}
+ else{h+='<div class="card">';t.forEach(x=>{h+='<div class="row'+(x.done?" dn":"")+cls(x)+'"><input type="checkbox" data-act="tk" data-id="'+x.id+'"'+(x.done?" checked":"")+'><div class="x">'+esc(x.t)+'<div class="mut">'+esc(x.s)+(x.d?" · до "+esc(x.d):"")+'</div></div><button class="del" data-act="rm" data-id="'+x.id+'">×</button></div>'});h+="</div>"}
  return h;
 }
 function renderEdit(){
- const d=ld("ed",1);
- let h='<h2>Расписание</h2><div class="add"><select data-act="day">'+DN.slice(1).map((n,i)=>'<option value="'+(i+1)+'"'+(d===i+1?" selected":"")+">"+n+"</option>").join("")+'</select></div><div class="card">';
- sch[d].forEach((b,i)=>{h+='<div class="er"><input type="time" value="'+b[0]+'" data-f="0" data-i="'+i+'"><input type="time" value="'+(b[2]||"")+'" data-f="2" data-i="'+i+'"><input class="g" value="'+esc(b[1])+'" data-f="1" data-i="'+i+'"><button class="del" data-act="del" data-i="'+i+'">×</button></div>'});
+ const d=ld("ed",1),dm=ld("em","all")==="date",t=tgt();
+ let h='<h2>Расписание</h2><div class="add"><select id="em"><option value="all"'+(dm?"":" selected")+'>Все дни (базовое)</option><option value="date"'+(dm?" selected":"")+'>Только одна дата</option></select>'+(dm?'<input type="date" id="ed2" value="'+t.k+'">'+(ov[t.k]?'<button class="alt" data-act="rmov">Убрать правку этой даты</button>':'<div class="mut">Правка сработает только в этот день, база не изменится.</div>'):'<select data-act="day">'+DN.slice(1).map((n,i)=>'<option value="'+(i+1)+'"'+(d===i+1?" selected":"")+">"+n+"</option>").join("")+'</select>')+'</div><div class="card">';
+ t.arr.forEach((b,i)=>{h+='<div class="er"><input type="time" value="'+b[0]+'" data-f="0" data-i="'+i+'"><input type="time" value="'+(b[2]||"")+'" data-f="2" data-i="'+i+'"><input class="g" value="'+esc(b[1])+'" data-f="1" data-i="'+i+'"><button class="del" data-act="del" data-i="'+i+'">×</button></div>'});
  h+='</div><div class="mut">Слева начало, затем конец (можно пусто), справа название. В названии {1} и {2} подставляют предметы недели.</div><div class="add" style="margin-top:8px"><button data-act="addb">Добавить пункт</button><button class="alt" data-act="reset">'+(rs?"Нажми ещё раз, чтобы сбросить всё":"Сбросить расписание к базовому")+'</button></div>';
  h+='<h2>Предметы недель</h2><div class="card">';
  ["А","Б"].forEach(w=>{h+='<div class="er"><div class="x" style="width:70px;align-self:center">Неделя '+w+'</div><input class="g" value="'+esc(sj[w][0])+'" data-sj="'+w+'0"><input class="g" value="'+esc(sj[w][1])+'" data-sj="'+w+'1"></div>'});
@@ -178,18 +187,20 @@ document.addEventListener("click",e=>{
  if(a==="paste"){const s=document.getElementById("ts").value,dt=document.getElementById("td").value;document.getElementById("pt").value.split("\n").map(x=>x.trim()).filter(Boolean).forEach(x=>addTask(x,s,dt));render()}
  if(a==="tk"){const t=ld("tasks",[]);t.forEach(x=>{if(x.id==+el.dataset.id)x.done=x.done?0:1});sv("tasks",t);render()}
  if(a==="rm"){sv("tasks",ld("tasks",[]).filter(x=>x.id!=+el.dataset.id));render()}
- if(a==="del"){sch[d].splice(i,1);sv("sch",sch);render()}
- if(a==="addb"){sch[d].push(["12:00","Новый пункт",""]);sch[d].sort((x,y)=>x[0].localeCompare(y[0]));sv("sch",sch);render()}
+ if(a==="del"){const t=tgt();t.arr.splice(i,1);commit(t);render()}
+ if(a==="rmov"){delete ov[ld("ed2",addD(0))];sv("ov",ov);render()}
+ if(a==="addb"){const t=tgt();t.arr.push(["12:00","Новый пункт",""]);t.arr.sort((x,y)=>x[0].localeCompare(y[0]));commit(t);render()}
  if(a==="reset"){if(!rs){rs=true}else{sch=clone(DEF);sv("sch",sch);rs=false}render()}
  if(a==="hrm"){hs.splice(i,1);sv("hs",hs);render()}
  if(a==="hadd"){const v=document.getElementById("hn").value.trim();if(v&&!hs.includes(v)){hs.push(v);sv("hs",hs)}render()}
- if(a==="exp"){bk=JSON.stringify({sch:sch,hs:hs,sj:sj,dl:dl,tasks:ld("tasks",[])});render();try{navigator.clipboard.writeText(bk)}catch(x){}}
- if(a==="imp"){try{const o=JSON.parse(document.getElementById("bk").value);if(o.sch){sch=o.sch;sv("sch",sch)}if(o.hs){hs=o.hs;sv("hs",hs)}if(o.sj){sj=o.sj;sv("sj",sj)}if(o.dl){dl=o.dl;sv("dl",dl)}if(o.tasks)sv("tasks",o.tasks);bk="";render()}catch(x){document.getElementById("bk").value="Не удалось прочитать данные. Вставь копию целиком."}}
+ if(a==="exp"){bk=JSON.stringify({ov:ov,sch:sch,hs:hs,sj:sj,dl:dl,tasks:ld("tasks",[])});render();try{navigator.clipboard.writeText(bk)}catch(x){}}
+ if(a==="imp"){try{const o=JSON.parse(document.getElementById("bk").value);if(o.sch){sch=o.sch;sv("sch",sch)}if(o.hs){hs=o.hs;sv("hs",hs)}if(o.sj){sj=o.sj;sv("sj",sj)}if(o.dl){dl=o.dl;sv("dl",dl)}if(o.tasks)sv("tasks",o.tasks);if(o.ov){ov=o.ov;sv("ov",ov)}bk="";render()}catch(x){document.getElementById("bk").value="Не удалось прочитать данные. Вставь копию целиком."}}
 });
 document.addEventListener("change",e=>{
  const el=e.target;
+ if(el.id==="em"){sv("em",el.value);render();return}if(el.id==="ed2"){sv("ed2",el.value||addD(0));render();return}
  if(el.dataset.act==="day"){sv("ed",+el.value);render();return}
- if(el.dataset.f!==undefined){const d=ld("ed",1),i=+el.dataset.i,f=+el.dataset.f;if(f===0&&!el.value){render();return}sch[d][i][f]=el.value;if(f===0)sch[d].sort((x,y)=>x[0].localeCompare(y[0]));sv("sch",sch);if(f!==1)render();else renderNow();return}
+ if(el.dataset.f!==undefined){const t=tgt(),i=+el.dataset.i,f=+el.dataset.f;if(f===0&&!el.value){render();return}t.arr[i][f]=el.value;if(f===0)t.arr.sort((x,y)=>x[0].localeCompare(y[0]));commit(t);if(f!==1)render();else renderNow();return}
  if(el.dataset.sj){sj[el.dataset.sj[0]][+el.dataset.sj[1]]=el.value.trim()||"—";sv("sj",sj);render();return}
  if(el.id==="dl"){dl=el.value.trim()||"https://dnevnik.ru";sv("dl",dl)}
 });
